@@ -36,6 +36,10 @@ const AppRoutes = () => {
                                 element={<ListarProduto/>}
                              />
 
+                              <Route 
+                                path="/categorias"
+                                element={<ListarProduto/>}
+                             />
                       </Routes>
                 </HashRouter>
                

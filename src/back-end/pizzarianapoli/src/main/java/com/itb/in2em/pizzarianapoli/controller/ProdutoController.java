@@ -2,6 +2,8 @@ package com.itb.in2em.pizzarianapoli.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,6 +15,24 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.itb.in2em.pizzarianapoli.model.entity.Produto;
 import com.itb.in2em.pizzarianapoli.model.services.ProdutoService;
+
+// A seguir annotation do (Spring web MVC) dpendencia: "spring-boot-starter-webmvc" (pom.xml)
+
+//Annotation de classe
+
+// @Controller: Sistema web ( Sites em geral ) - Back-End + Front-End
+// @RestController: Api (apenas api's) - apenas Back-End
+
+// Annotatio de metódos
+
+// @GeMapping: Utilizando para "buscar" dados na API (Somente pesquisa)
+// @PostMapping: Utilizado para "enviar" dados para API (Cadastros)
+// @PutMapping: Utilizado para "atualizar" todos os dados na API
+//@DeleteMapping: utilizado para "excluir" dados na API
+//@patchMapping: Utilizado para "atualizar parcialmente" dados na API, exemplo: mudar o status de um produto
+
+// ResponseEntity: Controla a resposta HTTP completa de uma API, permitindo definir o corpo (body), o código de status (200, 201, 400 etc.)
+//               e os cabeçalhos (headers)
 
 @RestController
 @RequestMapping("/api/v1/produtos")
@@ -26,38 +46,79 @@ public class ProdutoController {
   // Listando todos os produtos
 
   @GetMapping
-  public List<Produto> findAll() {
-    return produtoService.listarTodos();
+  public ResponseEntity <List<Produto>> findAll() {
+    return  ResponseEntity.ok(produtoService.listarTodos());
   }
   
   // Buscar produto pelo Id
 
+  // Utilize "?" ou "Object" quando o retorno pode ser objetos diferentes
   @GetMapping("/{id}")
-  public Produto findById(@PathVariable Long id) {
-    return produtoService.buscarPorId(id);
+  public ResponseEntity <?>  findById(@PathVariable String id) {
+      try {
+      Long idLong = Long.parseLong(id);
+        Produto produto = produtoService.buscarPorId(idLong);
+         if(produto == null){
+          return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Produto como is "+ id + "não encontrado.");
+         }
+
+return ResponseEntity.ok(produto);
+
+      } catch (Exception e) {
+       return ResponseEntity.status(HttpStatus.BAD_REQUEST).body( id + "inválido, ultilize um valor númerico.");
+      }
+   
+
   }
 
   // Salvar Produto
 
   @PostMapping
-  public Produto save(@RequestBody Produto produto) {
-    return produtoService.salvar(produto);
+  public ResponseEntity <Produto> save(@RequestBody Produto produto) {
+    return  ResponseEntity.status(HttpStatus.CREATED).body(produtoService.salvar(produto));
   }
 
   // Atualizar todos os dados do Produto
 
   @PutMapping("/{id}")
-  public Produto update (@PathVariable Long id, @RequestBody Produto produto) {
+  public ResponseEntity<?>  update (@PathVariable String id, @RequestBody Produto produto) {
 
-    return produtoService.atualizar(id, produto);
+   try {
+  Long idLong = Long.parseLong(id);
+        Produto produtoBanco = produtoService.buscarPorId(idLong);
+         if(produtoBanco == null){
+          return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Produto como is "+ id + "não encontrado.");
+         }
+         Produto produtoAtualizado = produtoService.atualizar(idLong, produto);
+         return ResponseEntity.ok(produtoAtualizado);
+
+   } catch (Exception e) {
+  return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Produto como id "+ id + "não encontrado.");
+   }
 
   }
   // Excluir Produto
 
   @DeleteMapping("/{id}")
-  public boolean delete(@PathVariable Long id) {
-    return produtoService.excluir(id);
+  public ResponseEntity <?> delete(@PathVariable String id) {
+  try {
+    Long idLong = Long.parseLong(id);
+        Produto produto = produtoService.buscarPorId(idLong);
+         if(produto == null){
+          return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Produto como is "+ id + "não encontrado.");
+         }
+         boolean excluido = produtoService.excluir(idLong);
+         if (excluido) {
+ return ResponseEntity.ok("Produto com o id" +id+ "excluido com sucesso");
+         } else{
+          return ResponseEntity.ok("não foi possivel excluir o produto com o id" + id);
+         }
+   
+
+  } catch (Exception e) {
+     return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Produto como is "+ id + "não encontrado.");
   }
+   }
 
 
 }

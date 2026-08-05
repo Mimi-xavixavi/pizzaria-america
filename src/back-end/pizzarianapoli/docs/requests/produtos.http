@@ -15,4 +15,18 @@ GET  http://localhost:8080/api/v1/produtos
 ### Listar produto por ID
 GET http://localhost:8080/api/v1/produtos/2
 
+### Excluir produto por ID
 
+DELETE http://localhost:8080/api/v1/produtos/3
+
+
+### atualizar produto
+PUT http://localhost:8080/api/v1/produtos/2
+Content-Type: application/json
+
+{
+    "nome": "Pizza de Maluca",
+    "descricao": "Pizza de Maluca com tudo que tem direito",
+    "valorVenda": 65.90,
+    "codStatus": true  
+}
